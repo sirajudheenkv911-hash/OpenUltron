@@ -793,3 +793,24 @@ html.assist #root { display: none; }
 .jx-side button { border: 1px solid #27d9ff; padding: 6px; font-size: 11px; }
 @keyframes jx-scan { to { transform: translateY(180px); } }
 @keyframes jx-boot { from { transform: translateY(100%); opacity: 0; } }
+
+/* Holographic look (after Aditya Dewaskar's J.A.R.V.I.S., MIT) */
+.holo { width: min(86vw, 100%); max-height: 100%; aspect-ratio: 1; margin: auto; fill: none; stroke: currentColor; filter: drop-shadow(0 0 6px currentColor); }
+.holo circle { transform-origin: 100px 100px; }
+.holo text { fill: currentColor; stroke: none; text-anchor: middle; font: 600 11px 'Chakra Petch', monospace; letter-spacing: .25em; }
+.holo .spin { animation: jx-spin 24s linear infinite; }
+.holo .slow { animation-duration: 60s; }
+.holo .back { animation: jx-spin 16s linear infinite reverse; }
+.holo .breathe { animation: jx-pulse 3s ease-in-out infinite; }
+.holo-thinking .spin, .holo-thinking .back { animation-duration: 5s; }
+.jx-core .holo { width: 96px; filter: none; }
+.jx-core .holo text { display: none; }
+.jv.jv-phone { --acc: #00e5ff !important; --bg: #01060c; font-family: 'Chakra Petch', system-ui, sans-serif; letter-spacing: .06em; }
+.jv-phone::before { content: ""; position: absolute; inset: 14px; pointer-events: none; opacity: .7;
+  background:
+    linear-gradient(#00e5ff 0 0) top left / 28px 1px, linear-gradient(#00e5ff 0 0) top left / 1px 28px,
+    linear-gradient(#00e5ff 0 0) top right / 28px 1px, linear-gradient(#00e5ff 0 0) top right / 1px 28px,
+    linear-gradient(#00e5ff 0 0) bottom left / 28px 1px, linear-gradient(#00e5ff 0 0) bottom left / 1px 28px,
+    linear-gradient(#00e5ff 0 0) bottom right / 28px 1px, linear-gradient(#00e5ff 0 0) bottom right / 1px 28px;
+  background-repeat: no-repeat; }
+.jv-phone::after { display: none; }

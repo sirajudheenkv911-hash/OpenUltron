@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
 import { allowPilot } from '../lib/pilot';
+import { HoloCore } from '../components/HoloCore';
 import { JarvisStrip } from '../components/JarvisStrip';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type React from 'react';
@@ -1687,7 +1688,7 @@ export function UltronPage() {
   useEffect(() => {
     const canvas = canvasRef.current!;
     // The v3 neural orb needs WebGL2; without it (or if chosen in Settings) the classic web is drawn.
-    const orb = settingsRef.current.orb === 'neural' ? NeuralOrb.create(canvas) : null;
+    const orb = !onPhone() && settingsRef.current.orb === 'neural' ? NeuralOrb.create(canvas) : null;
     const g = orb ? null : canvas.getContext('2d');
     const buf = new Float32Array(1024);
     const mesh = orb ? null : makeMesh();
@@ -1709,7 +1710,7 @@ export function UltronPage() {
 
     let drawn = 0;
     const frame = (t: number) => {
-      if (onPhone() && (document.documentElement.classList.contains('assist') || performance.now() - drawn < 30)) {
+      if (onPhone() && performance.now() - drawn < 30) {
         cancelAnimationFrame(raf);
         raf = requestAnimationFrame(frame);
         return;
@@ -1907,7 +1908,7 @@ export function UltronPage() {
           onCore={onCore}
           onDraft={setDraft}
           onAsk={ask}
-          orb={<canvas key={`${settings.orb}${orbRun}`} ref={canvasRef} className="jv-canvas" />}
+          orb={<><HoloCore phase={phase} /><canvas ref={canvasRef} hidden /></>}
           activity={
             stats?.actions?.length ? (
               <ol className="jv-feed">
