@@ -759,12 +759,12 @@
 html.assist, html.assist body { background: transparent !important; }
 html.assist #root { display: none; }
 .jx { position: fixed; inset: 6px; display: flex; gap: 12px; align-items: center; padding: 12px; color: #bff4ff;
-  font-family: monospace; border: 1px solid #27d9ff; box-shadow: inset 0 0 28px #27d9ff44;
-  background: repeating-linear-gradient(0deg, #27d9ff0d 0 1px, transparent 1px 5px), #03121cee;
+  font-family: monospace; border: 1px solid #27d9ff; 
+  background: #03121cf2; animation: jx-boot .25s ease-out;
   clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px); }
 .jx button { background: none; border: 0; color: #27d9ff; font: inherit; }
 .jx-core { width: 96px; height: 96px; padding: 0; flex: none; }
-.jx circle { fill: none; stroke: #27d9ff; stroke-width: 3; transform-origin: 50px 50px; animation: jx-spin 8s linear infinite; }
+.jx circle { fill: none; stroke: #27d9ff; stroke-width: 3; transform-origin: 50px 50px; animation: jx-spin 8s linear infinite; will-change: transform; }
 .jx circle.b { animation-direction: reverse; stroke-width: 5; opacity: .6; }
 .jx circle.c { animation-duration: 3s; }
 .jx circle.d { fill: #27d9ff; animation: jx-pulse 1.4s ease-in-out infinite; }
@@ -786,3 +786,10 @@ html.assist #root { display: none; }
 .jv-phone::after { content: ""; position: absolute; inset: 8px; pointer-events: none; border: 1px solid #27d9ff55;
   background: repeating-linear-gradient(0deg, #27d9ff0a 0 1px, transparent 1px 6px);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+
+.jx path.x { stroke: #27d9ff; stroke-width: 2; }
+.jx-tag { position: absolute; top: 4px; left: 26px; font-size: 9px; letter-spacing: .2em; opacity: .6; }
+.jx-scan { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: #27d9ff88; pointer-events: none; animation: jx-scan 3s linear infinite; }
+.jx-side button { border: 1px solid #27d9ff; padding: 6px; font-size: 11px; }
+@keyframes jx-scan { to { transform: translateY(180px); } }
+@keyframes jx-boot { from { transform: translateY(100%); opacity: 0; } }

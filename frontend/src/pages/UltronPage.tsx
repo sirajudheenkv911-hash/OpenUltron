@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
+import { allowPilot } from '../lib/pilot';
 import { JarvisStrip } from '../components/JarvisStrip';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type React from 'react';
@@ -1706,7 +1707,14 @@ export function UltronPage() {
       return Math.sqrt(s / buf.length);
     };
 
+    let drawn = 0;
     const frame = (t: number) => {
+      if (onPhone() && (document.documentElement.classList.contains('assist') || performance.now() - drawn < 30)) {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      drawn = performance.now();
       cancelAnimationFrame(raf); // the background ticker may call this too
       raf = requestAnimationFrame(frame);
       const p = phaseRef.current;
@@ -1748,7 +1756,7 @@ export function UltronPage() {
         return setOrbRun((n) => n + 1);
       }
       if (coveredRef.current || (onPhone() && t - lastT < 30)) return; // phones: 30 frames a second is plenty
-      const dpr = Math.min(window.devicePixelRatio || 1, onPhone() ? 1.6 : 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, onPhone() ? 1 : 2);
       const size = canvas.clientWidth;
       if (canvas.width !== Math.round(size * dpr)) {
         canvas.width = canvas.height = Math.round(size * dpr);
@@ -1855,7 +1863,10 @@ export function UltronPage() {
           text={heardLive || [...log].reverse().find((l) => l.role !== 'user')?.text || ''}
           pilot={flying}
           onCore={onCore}
-          onPilot={tapPilot}
+          onPilot={() => {
+            if (flying) return setFlying(false);
+            void pilotState().then((s) => (s === 'ready' ? setFlying(true) : allowPilot()));
+          }}
           onClose={closeAssist}
         />
       )}

@@ -18,9 +18,15 @@ jobs:
           echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
       - run: npm i -g npm@11.19.0 && npm ci && npm run build:tauri
         working-directory: frontend
-      - run: ../frontend/node_modules/.bin/tauri android build --apk --debug --target aarch64
+      - run: ../frontend/node_modules/.bin/tauri android build --apk --target aarch64
         working-directory: android
+      # release build (much faster than debug), signed with the same key as before
+      - run: |
+          K=$HOME/.android/debug.keystore
+          [ -f $K ] || { mkdir -p ~/.android; keytool -genkeypair -keystore $K -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname CN=debug; }
+          T=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*release*.apk' | head -1)
+          $T/zipalign -f -p 4 "$APK" aligned.apk
+          $T/apksigner sign --ks $K --ks-pass pass:android --out Jarvis.apk aligned.apk
       - uses: actions/upload-artifact@v4
-        with:
-          name: ultron-assistant-apk
-          path: android/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+        with: { name: ultron-assistant-apk, path: Jarvis.apk }
