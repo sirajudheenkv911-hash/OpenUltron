@@ -9,6 +9,9 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
+      # one signing key for every build, so later versions install over this one
+      - uses: actions/cache@v4
+        with: { path: ~/.android/debug.keystore, key: debug-keystore-v1 }
       - run: rustup target add aarch64-linux-android
       - run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "ndk;27.2.12479018" >/dev/null

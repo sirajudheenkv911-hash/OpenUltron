@@ -755,13 +755,34 @@
   text-decoration: none;
 }
 
-/* Android assistant pop-up: Ultron in the bottom part of the screen. */
+/* Android assistant strip */
 html.assist, html.assist body { background: transparent !important; }
-html.assist { background: rgba(0, 0, 0, 0.45) !important; }
-html.assist body { height: 100%; }
-html.assist #root {
-  position: fixed; left: 8px; right: 8px; bottom: 8px; top: 32%;
-  transform: translateZ(0); overflow: hidden; background: #05070a;
-  border: 1px solid #ff3b30; border-radius: 24px; box-shadow: 0 0 32px rgba(255, 59, 48, 0.5);
-}
-html.assist #root > * { height: 100% !important; min-height: 0 !important; }
+html.assist #root { display: none; }
+.jx { position: fixed; inset: 6px; display: flex; gap: 12px; align-items: center; padding: 12px; color: #bff4ff;
+  font-family: monospace; border: 1px solid #27d9ff; box-shadow: inset 0 0 28px #27d9ff44;
+  background: repeating-linear-gradient(0deg, #27d9ff0d 0 1px, transparent 1px 5px), #03121cee;
+  clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px); }
+.jx button { background: none; border: 0; color: #27d9ff; font: inherit; }
+.jx-core { width: 96px; height: 96px; padding: 0; flex: none; }
+.jx circle { fill: none; stroke: #27d9ff; stroke-width: 3; transform-origin: 50px 50px; animation: jx-spin 8s linear infinite; }
+.jx circle.b { animation-direction: reverse; stroke-width: 5; opacity: .6; }
+.jx circle.c { animation-duration: 3s; }
+.jx circle.d { fill: #27d9ff; animation: jx-pulse 1.4s ease-in-out infinite; }
+.jx-mid { flex: 1; min-width: 0; }
+.jx-mid b { letter-spacing: .3em; }
+.jx-mid small { display: block; opacity: .7; }
+.jx-mid p { margin: 6px 0; font-size: 14px; max-height: 3em; overflow: hidden; }
+.jx-bars { display: flex; gap: 3px; align-items: center; height: 18px; }
+.jx-bars i { width: 3px; height: 4px; background: #27d9ff; }
+.jx-listening .jx-bars i, .jx-speaking .jx-bars i { animation: jx-bar .7s ease-in-out infinite alternate; }
+.jx-side { display: flex; flex-direction: column; align-self: stretch; justify-content: space-between; }
+.jx-side .on { background: #27d9ff; color: #03121c; }
+@keyframes jx-spin { to { transform: rotate(360deg); } }
+@keyframes jx-pulse { 50% { opacity: .35; } }
+@keyframes jx-bar { to { height: 18px; } }
+
+/* Full app: cyan HUD look */
+.jv.jv-phone { --acc: #27d9ff !important; --warm: #6cf; --bg: #020b12; --text: #dff8ff; --muted: #8cc4d4; }
+.jv-phone::after { content: ""; position: absolute; inset: 8px; pointer-events: none; border: 1px solid #27d9ff55;
+  background: repeating-linear-gradient(0deg, #27d9ff0a 0 1px, transparent 1px 6px);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }

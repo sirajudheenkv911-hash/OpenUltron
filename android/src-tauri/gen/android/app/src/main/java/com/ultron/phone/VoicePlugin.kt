@@ -84,13 +84,37 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
     /** Was Ultron woken as the phone's assistant? */
     @Command
     fun assist(invoke: Invoke) {
-        invoke.resolve(JSObject().apply { put("on", assisted) })
+        val on = assisted
+        activity.runOnUiThread { mini(on) }
+        invoke.resolve(JSObject().apply { put("on", on) })
+    }
+
+    private var small = false
+
+    /** As the assistant: a strip at the bottom. Not focusable, so Pilot acts on the app above it. */
+    private fun mini(on: Boolean) {
+        if (on == small) return
+        small = on
+        val w = activity.window
+        val flags = android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND
+        if (on) {
+            w.addFlags(android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
+            w.clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            w.setGravity(android.view.Gravity.BOTTOM)
+            w.setLayout(-1, (190 * activity.resources.displayMetrics.density).toInt())
+        } else {
+            w.clearFlags(flags)
+            w.setLayout(-1, -1)
+        }
     }
 
     @Command
     fun assistclose(invoke: Invoke) {
         assisted = false
-        activity.runOnUiThread { activity.moveTaskToBack(true) }
+        activity.runOnUiThread {
+            mini(false)
+            activity.moveTaskToBack(true)
+        }
         invoke.resolve()
     }
 
@@ -199,7 +223,7 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
             // Android 13 and newer: words of ours it otherwise hears wrong ("orb mode" became "OB mode")
-            putStringArrayListExtra("android.speech.extra.BIASING_STRINGS", arrayListOf("Ultron", "orb mode", "humanoid mode", "Pilot"))
+            putStringArrayListExtra("android.speech.extra.BIASING_STRINGS", arrayListOf("Jarvis", "orb mode", "humanoid mode", "Pilot"))
         })
     }
 
