@@ -754,3 +754,14 @@
   background: var(--color-accent);
   text-decoration: none;
 }
+
+/* Android assistant pop-up: Ultron in the bottom part of the screen. */
+html.assist, html.assist body { background: transparent !important; }
+html.assist { background: rgba(0, 0, 0, 0.45) !important; }
+html.assist body { height: 100%; }
+html.assist #root {
+  position: fixed; left: 8px; right: 8px; bottom: 8px; top: 32%;
+  transform: translateZ(0); overflow: hidden; background: #05070a;
+  border: 1px solid #ff3b30; border-radius: 24px; box-shadow: 0 0 32px rgba(255, 59, 48, 0.5);
+}
+html.assist #root > * { height: 100% !important; min-height: 0 !important; }

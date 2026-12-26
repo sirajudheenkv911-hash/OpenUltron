@@ -75,6 +75,25 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
     @Volatile private var onlineAgain = 0L // no internet: leave the online voices alone until then
     private val speaking = ConcurrentHashMap<String, Invoke>()
 
+    private var assisted = activity.intent?.action == Intent.ACTION_ASSIST
+
+    override fun onNewIntent(intent: Intent) {
+        assisted = intent.action == Intent.ACTION_ASSIST
+    }
+
+    /** Was Ultron woken as the phone's assistant? */
+    @Command
+    fun assist(invoke: Invoke) {
+        invoke.resolve(JSObject().apply { put("on", assisted) })
+    }
+
+    @Command
+    fun assistclose(invoke: Invoke) {
+        assisted = false
+        activity.runOnUiThread { activity.moveTaskToBack(true) }
+        invoke.resolve()
+    }
+
     override fun load(webView: WebView) {
         tts = TextToSpeech(activity) { status ->
             ttsReady = status == TextToSpeech.SUCCESS

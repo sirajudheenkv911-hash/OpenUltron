@@ -1,3 +1,4 @@
+import { invoke } from '@tauri-apps/api/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { useNavigate } from 'react-router';
@@ -1520,6 +1521,37 @@ export function UltronPage() {
     } else if (streamRef.current) stopMic();
     else void startMic();
   }, [interrupt, resume, startMic, stopMic]);
+
+  // Android assistant: a pop-up over your current app that listens straight away.
+  useEffect(() => {
+    if (!onPhone()) return;
+    const root = document.documentElement;
+    const check = async () => {
+      if (document.visibilityState !== 'visible') return;
+      const r = await invoke<{ on?: boolean }>('plugin:ultronvoice|assist').catch(() => null);
+      const on = !!r?.on;
+      const opening = on && !root.classList.contains('assist');
+      root.classList.toggle('assist', on);
+      if (opening && !phoneEarsRef.current) onCore();
+    };
+    const outside = (e: MouseEvent) => {
+      if (e.target !== root || !root.classList.contains('assist')) return;
+      root.classList.remove('assist');
+      phoneEarsRef.current = false;
+      stopNative();
+      go('idle');
+      void invoke('plugin:ultronvoice|assistclose');
+    };
+    void check();
+    window.addEventListener('focus', check);
+    document.addEventListener('visibilitychange', check);
+    root.addEventListener('click', outside);
+    return () => {
+      window.removeEventListener('focus', check);
+      document.removeEventListener('visibilitychange', check);
+      root.removeEventListener('click', outside);
+    };
+  }, [go, onCore]);
 
   const ask = (t: string) => {
     interrupt();
