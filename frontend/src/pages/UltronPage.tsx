@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
 import { allowPilot } from '../lib/pilot';
-import { HoloCore } from '../components/HoloCore';
+import { Cockpit } from '../components/Cockpit';
 import { JarvisStrip } from '../components/JarvisStrip';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type React from 'react';
@@ -1908,7 +1908,7 @@ export function UltronPage() {
           onCore={onCore}
           onDraft={setDraft}
           onAsk={ask}
-          orb={<><HoloCore phase={phase} /><canvas ref={canvasRef} hidden /></>}
+          orb={<><Cockpit phase={phase} pilot={flying} /><canvas ref={canvasRef} hidden /></>}
           activity={
             stats?.actions?.length ? (
               <ol className="jv-feed">
